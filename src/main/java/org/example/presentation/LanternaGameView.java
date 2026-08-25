@@ -608,18 +608,133 @@ public class LanternaGameView implements GameView, AutoCloseable {
                 }
             }
 
+//            tg.setForegroundColor(TextColor.ANSI.MAGENTA_BRIGHT);
+//            tg.putString(screenOffsetX * 2, screenOffsetY * 2 + viewHeight, "УПРАВЛЕНИЕ: ");
+//            tg.setForegroundColor(TextColor.ANSI.YELLOW_BRIGHT);
+//            String[] hint = {"wasd - передвижение", "пробел - бездейсвие", "h - выбор оружия", "j - выбор еды", "k - выбор зелья", "e - выбор свитка", "p - пауза"};
+//            int writtenSpace = screenOffsetX * 2;
+//            for (String s : hint) {
+//                tg.putString(writtenSpace, screenOffsetY * 2 + viewHeight + 2, s);
+//                writtenSpace += s.length() + 3;
+//            }
+//            screen.refresh();
+
+            // =========================================================================
+            // 5. КРАСИВАЯ СТРУКТУРИРОВАННАЯ КНОПОЧНАЯ ПАНЕЛЬ УПРАВЛЕНИЯ
+            // =========================================================================
+            int controlsStartY = screenOffsetY + viewHeight + 2;
             tg.setForegroundColor(TextColor.ANSI.MAGENTA_BRIGHT);
-            tg.putString(screenOffsetX * 2, screenOffsetY * 2 + viewHeight, "УПРАВЛЕНИЕ: ");
+            tg.putString(screenOffsetX, controlsStartY, "ДОСТУПНЫЕ КОМАНДЫ ГЕРОЯ: ");
 
-            tg.setForegroundColor(TextColor.ANSI.YELLOW_BRIGHT);
-            String[] hint = {"wasd - передвижение", "пробел - бездейсвие", "h - выбор оружия", "j - выбор еды", "k - выбор зелья", "e - выбор свитка", "p - пауза"};
-            int writtenSpace = screenOffsetX * 2;
-            for (String s : hint) {
-                tg.putString(writtenSpace, screenOffsetY * 2 + viewHeight + 2, s);
-                writtenSpace += s.length() + 3;
+            // Оформляем кнопки в виде красивых ярких квадратных блоков [клавиша]
+            String[][] controls = {
+                    {"[W,A,S,D]", "Шаг / Атака"},
+                    {"[ПРОБЕЛ]", "Пропустить ход"},
+                    {"[H]", "Оружие"},
+                    {"[J]", "Еда"},
+                    {"[K]", "Зелья"},
+                    {"[E]", "Свитки"},
+                    {"[P]", "Пауза игры"}
+            };
+
+            int currentX = screenOffsetX;
+            int rowOffsetY = controlsStartY + 2;
+
+            for (String[] control : controls) {
+                // Если строка кнопок начинает вылезать за ширину карты, переносим на новую строку
+                if (currentX + control[0].length() + control[1].length() + 5 > viewWidth) {
+                    currentX = screenOffsetX;
+                    rowOffsetY += 2;
+                }
+
+                // Красим саму «клавишу» в ярко-желтый цвет
+                tg.setForegroundColor(TextColor.ANSI.YELLOW_BRIGHT);
+                tg.putString(currentX, rowOffsetY, control[0]);
+                currentX += control[0].length() + 1;
+
+                // Красим подпись к клавише в белый цвет
+                tg.setForegroundColor(TextColor.ANSI.WHITE);
+                tg.putString(currentX, rowOffsetY, control[1]);
+                currentX += control[1].length() + 4; // Делаем отступ между блоками кнопок
             }
-            screen.refresh();
 
+            // =========================================================================
+            // 6. ПОСТОЯННАЯ ЛЕГЕНДА ПРЕДМЕТОВ И ОБЪЕКТОВ НА КАРТЕ
+            // =========================================================================
+            int itemsStartY = rowOffsetY + 3; // Делаем красивый отступ вниз от кнопок управления
+            tg.setForegroundColor(TextColor.ANSI.CYAN_BRIGHT);
+            tg.putString(screenOffsetX, itemsStartY, "ОБОЗНАЧЕНИЯ ПРЕДМЕТОВ НА КАРТЕ: ");
+
+            String[][] itemLegend = {
+                    {"[ $ ]", "Сокровище (Золото)"},
+                    {"[ ) ]", "Оружие"},
+                    {"[ ! ]", "Зелье"},
+                    {"[ ? ]", "Свиток"},
+                    {"[ % ]", "Походная еда"},
+                    {"[ * ]", "Лестница на следующий этаж"}
+            };
+
+            currentX = screenOffsetX;
+            int itemRowOffsetY = itemsStartY + 2;
+
+            for (String[] itemInfo : itemLegend) {
+                // Если блоки начинают вылезать за ширину игрового поля, переносим на новую строку
+                if (currentX + itemInfo[0].length() + itemInfo[1].length() + 5 > viewWidth) {
+                    currentX = screenOffsetX;
+                    itemRowOffsetY += 2;
+                }
+
+                // Подсвечиваем символ предмета его законным цветом для лучшей узнаваемости!
+                char rawSymbol = itemInfo[0].charAt(2); // Вытаскиваем чистый символ из строки "[ X ]"
+                tg.setForegroundColor(getColorForSymbol(rawSymbol));
+                tg.putString(currentX, itemRowOffsetY, itemInfo[0]);
+                currentX += itemInfo[0].length() + 1;
+
+                // Название и описание пишем обычным белым цветом
+                tg.setForegroundColor(TextColor.ANSI.WHITE);
+                tg.putString(currentX, itemRowOffsetY, itemInfo[1]);
+                currentX += itemInfo[1].length() + 5; // Отступ между элементами легенды
+            }
+
+            // =========================================================================
+            // 7. ПОСТОЯННАЯ ЛЕГЕНДА МОНСТРОВ (БЕСТИАРИЙ)
+            // =========================================================================
+            int monstersStartY = itemRowOffsetY + 3; // Отступаем вниз от предметов
+            tg.setForegroundColor(TextColor.ANSI.RED_BRIGHT);
+            tg.putString(screenOffsetX, monstersStartY, "ВРАГИ ПОДЗЕМЕЛЬЯ (БЕСТИАРИЙ): ");
+
+            String[][] monsterLegend = {
+                    {"[ z ]", "Зомби"},
+                    {"[ v ]", "Вампир (Крадет Макс. HP)"},
+                    {"[ g ]", "Привидение (Высокая ловкость)"},
+                    {"[ O ]", "Огр (Гигантский урон)"},
+                    {"[ s ]", "Змей-маг (Усыпляет)"}
+            };
+
+            currentX = screenOffsetX;
+            int monsterRowOffsetY = monstersStartY + 2;
+
+            for (String[] monsterInfo : monsterLegend) {
+                // Контроль переноса строки под ширину экрана
+                if (currentX + monsterInfo[0].length() + monsterInfo[1].length() + 5 > viewWidth) {
+                    currentX = screenOffsetX;
+                    monsterRowOffsetY += 2;
+                }
+
+                // Подсвечиваем символ монстра его персональным цветом!
+                char rawMonsterSymbol = monsterInfo[0].charAt(2);
+                tg.setForegroundColor(getColorForSymbol(rawMonsterSymbol));
+                tg.putString(currentX, monsterRowOffsetY, monsterInfo[0]);
+                currentX += monsterInfo[0].length() + 1;
+
+                // Выводим имя и описание монстра
+                tg.setForegroundColor(TextColor.ANSI.WHITE);
+                tg.putString(currentX, monsterRowOffsetY, monsterInfo[1]);
+                currentX += monsterInfo[1].length() + 5;
+            }
+
+
+            screen.refresh();
         } catch (IOException e) {
             e.printStackTrace();
         }
