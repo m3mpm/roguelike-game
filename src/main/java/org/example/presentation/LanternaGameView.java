@@ -608,17 +608,6 @@ public class LanternaGameView implements GameView, AutoCloseable {
                 }
             }
 
-//            tg.setForegroundColor(TextColor.ANSI.MAGENTA_BRIGHT);
-//            tg.putString(screenOffsetX * 2, screenOffsetY * 2 + viewHeight, "УПРАВЛЕНИЕ: ");
-//            tg.setForegroundColor(TextColor.ANSI.YELLOW_BRIGHT);
-//            String[] hint = {"wasd - передвижение", "пробел - бездейсвие", "h - выбор оружия", "j - выбор еды", "k - выбор зелья", "e - выбор свитка", "p - пауза"};
-//            int writtenSpace = screenOffsetX * 2;
-//            for (String s : hint) {
-//                tg.putString(writtenSpace, screenOffsetY * 2 + viewHeight + 2, s);
-//                writtenSpace += s.length() + 3;
-//            }
-//            screen.refresh();
-
             // =========================================================================
             // 5. КРАСИВАЯ СТРУКТУРИРОВАННАЯ КНОПОЧНАЯ ПАНЕЛЬ УПРАВЛЕНИЯ
             // =========================================================================
@@ -638,13 +627,13 @@ public class LanternaGameView implements GameView, AutoCloseable {
             };
 
             int currentX = screenOffsetX;
-            int rowOffsetY = controlsStartY + 2;
+            int rowOffsetY = controlsStartY + 1;
 
             for (String[] control : controls) {
                 // Если строка кнопок начинает вылезать за ширину карты, переносим на новую строку
                 if (currentX + control[0].length() + control[1].length() + 5 > viewWidth) {
                     currentX = screenOffsetX;
-                    rowOffsetY += 2;
+                    rowOffsetY += 1;
                 }
 
                 // Красим саму «клавишу» в ярко-желтый цвет
@@ -655,13 +644,13 @@ public class LanternaGameView implements GameView, AutoCloseable {
                 // Красим подпись к клавише в белый цвет
                 tg.setForegroundColor(TextColor.ANSI.WHITE);
                 tg.putString(currentX, rowOffsetY, control[1]);
-                currentX += control[1].length() + 4; // Делаем отступ между блоками кнопок
+                currentX += control[1].length() + 5; // Делаем отступ между блоками кнопок
             }
 
             // =========================================================================
             // 6. ПОСТОЯННАЯ ЛЕГЕНДА ПРЕДМЕТОВ И ОБЪЕКТОВ НА КАРТЕ
             // =========================================================================
-            int itemsStartY = rowOffsetY + 3; // Делаем красивый отступ вниз от кнопок управления
+            int itemsStartY = rowOffsetY + 2; // Делаем красивый отступ вниз от кнопок управления
             tg.setForegroundColor(TextColor.ANSI.CYAN_BRIGHT);
             tg.putString(screenOffsetX, itemsStartY, "ОБОЗНАЧЕНИЯ ПРЕДМЕТОВ НА КАРТЕ: ");
 
@@ -675,13 +664,13 @@ public class LanternaGameView implements GameView, AutoCloseable {
             };
 
             currentX = screenOffsetX;
-            int itemRowOffsetY = itemsStartY + 2;
+            int itemRowOffsetY = itemsStartY + 1;
 
             for (String[] itemInfo : itemLegend) {
                 // Если блоки начинают вылезать за ширину игрового поля, переносим на новую строку
                 if (currentX + itemInfo[0].length() + itemInfo[1].length() + 5 > viewWidth) {
                     currentX = screenOffsetX;
-                    itemRowOffsetY += 2;
+                    itemRowOffsetY += 1;
                 }
 
                 // Подсвечиваем символ предмета его законным цветом для лучшей узнаваемости!
@@ -699,7 +688,7 @@ public class LanternaGameView implements GameView, AutoCloseable {
             // =========================================================================
             // 7. ПОСТОЯННАЯ ЛЕГЕНДА МОНСТРОВ (БЕСТИАРИЙ)
             // =========================================================================
-            int monstersStartY = itemRowOffsetY + 3; // Отступаем вниз от предметов
+            int monstersStartY = itemRowOffsetY + 2; // Отступаем вниз от предметов
             tg.setForegroundColor(TextColor.ANSI.RED_BRIGHT);
             tg.putString(screenOffsetX, monstersStartY, "ВРАГИ ПОДЗЕМЕЛЬЯ (БЕСТИАРИЙ): ");
 
@@ -712,13 +701,13 @@ public class LanternaGameView implements GameView, AutoCloseable {
             };
 
             currentX = screenOffsetX;
-            int monsterRowOffsetY = monstersStartY + 2;
+            int monsterRowOffsetY = monstersStartY + 1;
 
             for (String[] monsterInfo : monsterLegend) {
                 // Контроль переноса строки под ширину экрана
                 if (currentX + monsterInfo[0].length() + monsterInfo[1].length() + 5 > viewWidth) {
                     currentX = screenOffsetX;
-                    monsterRowOffsetY += 2;
+                    monsterRowOffsetY += 1;
                 }
 
                 // Подсвечиваем символ монстра его персональным цветом!
